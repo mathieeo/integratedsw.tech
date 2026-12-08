@@ -161,7 +161,7 @@ function appPage(a) {
       <h1${h1cls}>${esc(a.name)}</h1>
       <p class="tag">${esc(a.desc)}</p>
       ${facts.length ? `<p class="facts">${facts.map(f => `<span>${esc(f)}</span>`).join('<i>·</i>')}</p>` : ''}
-      <div class="ctas">${store}<a class="btn ghost" href="/apps/${a.slug}/privacy/">Privacy policy</a></div>
+      <div class="ctas">${store}<a class="btn ghost" href="${policyUrl(a)}">Privacy policy</a></div>
     </div>
     ${stage}
   </div>
@@ -355,7 +355,7 @@ function privacyIndex() {
   <div class="intro"><h1 class="h1sub">Privacy, <em class="s">by design.</em></h1>
   <p>Every app we ship is built the same way: no accounts, no analytics, no
 third-party trackers, everything on your device. Each app's policy:</p></div>
-  <div class="plist">${APPS.map(a => `<a href="/apps/${a.slug}/privacy/" style="--c:${a.accent}">${a.icon ? `<img src="/assets/icons/${a.icon}.png" alt="">` : ''}<div><b>${esc(a.name)}</b><span>Privacy policy →</span></div></a>`).join('')}</div>
+  <div class="plist">${APPS.map(a => `<a href="${policyUrl(a)}" style="--c:${a.accent}">${a.icon ? `<img src="/assets/icons/${a.icon}.png" alt="">` : ''}<div><b>${esc(a.name)}</b><span>Privacy policy →</span></div></a>`).join('')}</div>
 </section>` + foot();
 }
 
@@ -533,7 +533,7 @@ function releasesBlock() {
     return `<a class="relc" href="apps/${r.a.slug}/" style="--c:${r.a.accent}">`
       + `<span class="when"><time datetime="${ymd(d)}">${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</time><b>v${esc(r.info.version)}</b></span>`
       + `<span class="who">${r.a.icon ? `<img src="assets/icons/${r.a.icon}.png" alt="" loading="lazy">` : ''}<span>${esc(r.a.name)}</span></span>`
-      + `<span class="what">${esc(note || 'Version ' + r.info.version)}</span></a>`;
+      + `<span class="what">${esc(note || 'New on the App Store.')}</span></a>`;
   }).join('');
   return `<div class="bar sub"><span><span class="lg">Latest </span><b>releases</b></span><span class="barr"><span><span data-count>${inMonth}</span> in <span class="lg">${esc(newest.toLocaleDateString('en-US', { month: 'long' }))}</span><span class="sm">${esc(newest.toLocaleDateString('en-US', { month: 'short' }))}</span> ${newest.getFullYear()}</span>`
     + `<span class="stripnav"><button type="button" data-strip="-1" aria-label="Newer releases">←</button><button type="button" data-strip="1" aria-label="Older releases">→</button></span></span></div>`
@@ -544,7 +544,7 @@ function releasesBlock() {
 function sitemap() {
   const urls = [`${ROOT}/`, `${ROOT}/apps/`, `${ROOT}/press/`, `${ROOT}/privacy/`,
     ...APPS.map(a => `${ROOT}/apps/${a.slug}/`),
-    ...APPS.map(a => `${ROOT}/apps/${a.slug}/privacy/`)];
+    ...APPS.map(a => ROOT + policyUrl(a))];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
@@ -586,6 +586,9 @@ for p in sys.argv[1:]:
    back to the snapshot written by the last successful build. */
 let storeInfo = {};
 let storeResults = null;
+/* an app with a hand-maintained policy page (its URL is in the App Store listing; `privacy:` in apps.js) links to it
+   instead of a generated /apps/<slug>/privacy/ page */
+const policyUrl = a => a.privacy || `/apps/${a.slug}/privacy/`;
 
 async function loadStoreInfo() {
   const ids = APPS.map(a => idOf(a.store)).filter(Boolean);
@@ -642,10 +645,10 @@ renderShareCards();   // first: the pages carry each card's version in its URL
 let n = 0;
 APPS.forEach(a => { write(`apps/${a.slug}/index.html`, appPage(a)); n++; });
 console.log(`  ${n} app pages`);
-APPS.forEach(a => write(`apps/${a.slug}/privacy/index.html`, privacyPage(a)));
+APPS.filter(a => !a.privacy).forEach(a => write(`apps/${a.slug}/privacy/index.html`, privacyPage(a)));
 write('privacy/index.html', privacyIndex());
 write('apps/index.html', appsIndex());
-console.log(`  ${n} privacy pages + /privacy/ hub`);
+console.log(`  ${APPS.filter(a => !a.privacy).length} privacy pages + /privacy/ hub (${APPS.filter(a => a.privacy).length} apps link a hand-maintained policy)`);
 write('press/index.html', pressPage());
 write('404.html', notFound());
 write('sitemap.xml', sitemap());
@@ -680,7 +683,7 @@ function homeCards() { return iconWall(''); }
     html = html.replace(/(https:\/\/integratedsw\.tech\/assets\/og\.png)(\?v=[0-9a-f]+)?/g, ogUrl());
     fs.writeFileSync(idx, stamp(html));
     // the hand-maintained policy pages are never generated, but their asset URLs are versioned too
-    for (const rel of ['deck-privacy.html', 'spinnit-privacy.html', 'apps/kinetic-neuroscience/privacy/index.html']) {
+    for (const rel of ['deck-privacy.html', 'spinnit-privacy.html', ...APPS.filter(a => a.privacy).map(a => a.privacy.replace(/^\//, '')), 'apps/kinetic-neuroscience/privacy/index.html']) {
       const f = path.join(dir, rel); if (!fs.existsSync(f)) continue;
       const before = fs.readFileSync(f, 'utf8'), after = stamp(before);
       if (after !== before) fs.writeFileSync(f, after);

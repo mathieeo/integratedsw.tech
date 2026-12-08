@@ -1,5 +1,5 @@
 {
- "home": "0a7cb58cc13d9851adff9621c063fbe2267145df",
+ "home": "bb5f499b76a20edd539dbc21158b47697fb7b6c6",
  "rotor": "53ed617213ff77f3a4193339dbd40b673c836aff",
  "beacon": "ddd2a212e413e56a9f9b9869a52a446ce5c6fc1f",
  "quitter": "9a06ea5848420e1ce2e89e048578d849ab5f8f23",
@@ -13,5 +13,7 @@
  "scoresplit": "f77ab5d8488c7af0bb2f856467cf53c595d522b2",
  "wavevision": "7b9aed5e9b17d983f30bf831a124a9b2b333ab6e",
  "tonescape": "ecc46af999af673b00f5adf282fe09fd72cd276f",
- "binaryhexcalc": "0852cbbb1a1f79a1630fabe02c103fc0864799e1"
+ "binaryhexcalc": "0852cbbb1a1f79a1630fabe02c103fc0864799e1",
+ "satisfylab": "30faeb9ffe0b01963cf07079da885b73fb1c91fe",
+ "dropcount": "aff0635e7a3a9e2181551170d095f29cad97f5fe"
 }

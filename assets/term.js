@@ -36,10 +36,11 @@
   function buildFS() {
     const appDirs = {};
     apps.filter(a => a.slug).forEach(a => {
-      appDirs[a.slug] = D({
-        'index.html': F(`/apps/${a.slug}/index.html`),
-        privacy: D({ 'index.html': F(`/apps/${a.slug}/privacy/index.html`) })
-      });
+      // an app whose policy is a hand-maintained page (apps.js `privacy`) has no privacy/ directory
+      appDirs[a.slug] = D(a.privacy
+        ? { 'index.html': F(`/apps/${a.slug}/index.html`), 'privacy.html': F(a.privacy) }
+        : { 'index.html': F(`/apps/${a.slug}/index.html`),
+            privacy: D({ 'index.html': F(`/apps/${a.slug}/privacy/index.html`) }) });
     });
 
     const shotDirs = {};

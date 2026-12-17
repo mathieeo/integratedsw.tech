@@ -683,7 +683,7 @@ function homeCards() { return iconWall(''); }
     html = html.replace(/(https:\/\/integratedsw\.tech\/assets\/og\.png)(\?v=[0-9a-f]+)?/g, ogUrl());
     fs.writeFileSync(idx, stamp(html));
     // the hand-maintained policy pages are never generated, but their asset URLs are versioned too
-    for (const rel of ['deck-privacy.html', 'spinnit-privacy.html', 'neckandneck-privacy.html', ...APPS.filter(a => a.privacy).map(a => a.privacy.replace(/^\//, '')), 'apps/kinetic-neuroscience/privacy/index.html']) {
+    for (const rel of ['deck-privacy.html', 'spinnit-privacy.html', 'neckandneck-privacy.html', 'apps/cogli/privacy/index.html', ...APPS.filter(a => a.privacy).map(a => a.privacy.replace(/^\//, '')), 'apps/kinetic-neuroscience/privacy/index.html']) {
       const f = path.join(dir, rel); if (!fs.existsSync(f)) continue;
       const before = fs.readFileSync(f, 'utf8'), after = stamp(before);
       if (after !== before) fs.writeFileSync(f, after);

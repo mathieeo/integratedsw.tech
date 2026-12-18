@@ -9,6 +9,12 @@
 const APPS = [
   // privacy:"/x-privacy.html" → the app's policy is a hand-maintained page whose URL is in its App Store listing;
   // build.js links to it and generates no /apps/<slug>/privacy/ page.
+  { name:"Neck and Neck", cat:"Games", accent:"#3e95ff", icon:"NeckAndNeck", key:"neckandneck", slug:"neckandneck", shots:6,
+    privacy:"/neckandneck-privacy.html",
+    desc:"Fifteen face-to-face games for two on one phone. On an open iPhone Duo, the hinge is the net.",
+    long:"Neck and Neck is fifteen games for two people on one phone, played face to face. Lay the phone flat on a table with one of you at each end, and your score, buttons and messages face you. In some games you both play at once, each with a finger on your own half, and in others you take turns. On an open iPhone Duo the middle of every game sits on the hinge: the net, the halfway line, the middle of the board. On any other iPhone you play the same fifteen games from the two short ends. The games are Table Tennis, Air Hockey, Snowball Fight, Penalty Shootout, Spinning Tops, Sling Puck, 8 Ball, 9 Ball, Carrom, Chess, Checkers, Nard, Snakes and Ladders, Dominoes and the card game Speed, all drawn in lit 3D with recorded sounds of play. With nobody to play, the computer takes the other seat in every game, with easy, normal and hard where skill decides. Neck and Neck is bought once: no ads, no subscriptions, no in-app purchases, no account, and nothing leaves your iPhone.",
+    points:[["Fifteen games", "Table tennis, air hockey, pool, carrom, chess, checkers, backgammon, dominoes, cards and more."], ["The hinge is the net", "On an open iPhone Duo the middle of every game sits on the fold. On any other iPhone, sit at the two short ends."], ["Or play the computer", "It takes the other seat in every game, with three levels where skill decides."]],
+    store:"https://apps.apple.com/us/app/id6848781755", github:"" },
   { name:"Satisfy Lab", cat:"Entertainment", accent:"#e255c9", icon:"SatisfyLab", key:"satisfylab", slug:"satisfylab", shots:6, ads:true,
     privacy:"/bouncelab-privacy.html",
     desc:"Watch, tap, tilt and pick a winner in 100 hypnotic physics sims. Every run plays out differently.",

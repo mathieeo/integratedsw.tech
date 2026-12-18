@@ -556,20 +556,55 @@ ${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join(
 /* Headless Chrome writes truecolor PNGs of several hundred KB, and link-preview
    crawlers fetch these on every share. Palette-quantize with dithering via Pillow
    (about a third of the size; look at a card after changing its design). Silent
-   no-op if the Homebrew Python/Pillow pair isn't there. */
+   no-op if the Homebrew Python/Pillow pair isn't there.
+   Median cut alone starves a small, strongly coloured area when the rest of the card is one
+   hue: Neck and Neck's orange pawn came out brown beside its blue table (2026-12-18). So a
+   second palette is tried that hands 64 of the 256 colours to the pixels the first one serves
+   worst, and whichever picture is closer to the original is kept. */
 const PYTHON = '/opt/homebrew/opt/python@3.12/bin/python3.12';
 function compressPNGs(files) {
   const existing = files.filter(f => fs.existsSync(f));
   if (!existing.length || !fs.existsSync(PYTHON)) return;
   const script = `
 import sys
-from PIL import Image
-for p in sys.argv[1:]:
-    im = Image.open(p).convert("RGB")
+from PIL import Image, ImageChops
+
+def dithered(im, pal):
     # two steps on purpose: quantize() only dithers when it is handed a palette, and without
     # dithering the glows band and the app screen posterizes
-    pal = im.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
-    im.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG).save(p, optimize=True)
+    return im.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG)
+
+def miss(im, q):
+    # distance from the original as the eye averages it (4 x 4 blocks), so dither noise does not count
+    size = (im.width // 4, im.height // 4)
+    d = ImageChops.difference(im.resize(size, Image.BOX), q.convert("RGB").resize(size, Image.BOX))
+    return sum(n * (k % 256) ** 2 for k, n in enumerate(d.histogram()))
+
+def rescue_palette(im, keep=64):
+    base = im.quantize(colors=256 - keep, method=Image.Quantize.MEDIANCUT)
+    err = ImageChops.difference(im, base.convert("RGB")).convert("L")
+    hist = err.histogram(); want = im.width * im.height * 0.02; acc = 0; cut = 255
+    for v in range(255, -1, -1):
+        acc += hist[v]
+        if acc >= want: cut = v; break
+    cut = max(cut, 12)
+    flat = lambda i: getattr(i, "get_flattened_data", i.getdata)()
+    px = [p for p, e in zip(flat(im), flat(err)) if e >= cut]
+    if len(px) < keep * 4: return None
+    strip = Image.new("RGB", (len(px), 1)); strip.putdata(px)
+    extra = strip.quantize(colors=keep, method=Image.Quantize.MEDIANCUT)
+    pal = Image.new("P", (1, 1))
+    pal.putpalette(base.getpalette()[:(256 - keep) * 3] + extra.getpalette()[:keep * 3])
+    return pal
+
+for p in sys.argv[1:]:
+    im = Image.open(p).convert("RGB")
+    best = dithered(im, im.quantize(colors=256, method=Image.Quantize.MEDIANCUT))
+    pal = rescue_palette(im)
+    if pal is not None:
+        other = dithered(im, pal)
+        if miss(im, other) < miss(im, best): best = other
+    best.save(p, optimize=True)
 `;
   const tmp = path.join('/tmp', 'ist_pngq.py');
   fs.writeFileSync(tmp, script);
